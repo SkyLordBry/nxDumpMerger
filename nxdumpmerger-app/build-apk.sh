@@ -24,9 +24,21 @@ if [ ! -f "$JAR" ]; then
   JAR="$(find "$SDK/platforms" -name android.jar 2>/dev/null | head -1 || true)"
 fi
 
-for tool in javac d8 aapt2 apksigner python3 keytool; do
+for tool in javac keytool python3; do
   if ! command -v "$tool" > /dev/null 2>&1; then
     echo "ERROR: required tool '$tool' not found in PATH" >&2
+    exit 1
+  fi
+done
+
+# Add build-tools to PATH so d8, aapt2, apksigner are found
+if [ -d "$BT" ]; then
+  export PATH="$BT:$PATH"
+fi
+
+for tool in d8 aapt2 apksigner; do
+  if ! command -v "$tool" > /dev/null 2>&1; then
+    echo "ERROR: required tool '$tool' not found (expected in $BT)" >&2
     exit 1
   fi
 done
